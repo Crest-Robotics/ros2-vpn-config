@@ -26,7 +26,7 @@ GENERATED_XML="/tmp/fastdds_unicast_${USER}.xml"
     echo '    <rtps>'
     echo '      <builtin>'
     echo '        <initialPeersList>'
-    for ip in $ROS_VPN_PEERS; do
+    for ip in $(echo "$ROS_VPN_PEERS" | tr ' ' '\n'); do
         echo "          <locator><udpv4><address>${ip}</address></udpv4></locator>"
     done
     echo '        </initialPeersList>'

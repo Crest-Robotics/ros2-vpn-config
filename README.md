@@ -4,7 +4,7 @@ Fast DDS configuration for ROS2 Humble across a WireGuard VPN, without affecting
 
 ## How it works
 
-Fast DDS uses UDP multicast for peer discovery by default. Multicast does not traverse WireGuard tunnels, so remote peers are never discovered. This config adds the remote peer as an explicit unicast target via `initialPeersList` while leaving multicast intact — local nodes on the same machine or LAN continue working as normal.
+Fast DDS uses UDP multicast for peer discovery by default. Multicast does not traverse WireGuard tunnels, so remote peers are never discovered. This config adds remote peers as explicit unicast targets via `initialPeersList` while leaving multicast intact — local nodes on the same machine or LAN continue working as normal.
 
 ## Prerequisites
 
@@ -14,26 +14,25 @@ Fast DDS uses UDP multicast for peer discovery by default. Multicast does not tr
 
 ## Setup
 
-### 1. Copy `fastdds_unicast.xml` to both machines
+### 1. Clone this repo on both machines
 
 ```bash
-cp fastdds_unicast.xml ~/fastdds_unicast.xml
+git clone <repo_url> ~/repos/ros2-vpn-config
 ```
 
-Edit the file and replace `PEER_VPN_IP` with the WireGuard IP of the **other** machine:
-
-- On your local machine: use the Jetson's VPN IP
-- On the Jetson: use the local machine's VPN IP
-
-### 2. Activate the config
-
-Source the setup script in any terminal where you want VPN discovery active:
+### 2. Set `ROS_VPN_PEERS` and source the setup script
 
 ```bash
+export ROS_VPN_PEERS="10.0.0.2"             # single peer
+export ROS_VPN_PEERS="10.0.0.2 10.0.0.3"   # multiple peers
 source ~/repos/ros2-vpn-config/setup.sh
 ```
 
-To activate it automatically, add that line to `~/.bashrc`. `ROS_DOMAIN_ID` must match on both machines.
+Each machine lists the VPN IPs of its remote peers (not itself).
+
+To activate automatically, add both lines to `~/.bashrc`. `ROS_DOMAIN_ID` must match on all machines.
+
+The script generates a config file at `/tmp/fastdds_unicast_<user>.xml` and exports `FASTRTPS_DEFAULT_PROFILES_FILE` pointing to it.
 
 ### 3. Verify
 
@@ -70,5 +69,4 @@ The text should appear in the receiver's terminal. Test in both directions.
 ## Notes
 
 - This config does **not** disable multicast, so local ROS workflows are unaffected.
-- If you have more than one remote peer, add additional `<locator>` entries inside `<initialPeersList>`.
 - Default Fast DDS ports for domain 0 are in the UDP 7400–7650 range. If your firewall needs explicit rules, allow UDP on the WireGuard interface (`wg0`): `sudo ufw allow in on wg0`

@@ -25,20 +25,15 @@ Edit the file and replace `PEER_VPN_IP` with the WireGuard IP of the **other** m
 - On your local machine: use the Jetson's VPN IP
 - On the Jetson: use the local machine's VPN IP
 
-### 2. Add environment variables to `~/.bashrc` on both machines
+### 2. Activate the config
+
+Source the setup script in any terminal where you want VPN discovery active:
 
 ```bash
-export FASTRTPS_DEFAULT_PROFILES_FILE=~/fastdds_unicast.xml
-export ROS_DOMAIN_ID=0
+source ~/repos/ros2-vpn-config/setup.sh
 ```
 
-Then source it:
-
-```bash
-source ~/.bashrc
-```
-
-`ROS_DOMAIN_ID` must match on both machines.
+To activate it automatically, add that line to `~/.bashrc`. `ROS_DOMAIN_ID` must match on both machines.
 
 ### 3. Verify
 
